@@ -36,4 +36,8 @@ type Request struct {
 	Privacy int8 `json:"privacy,omitempty"`
 	// This object is a placeholder that may contain custom JSON agreed to by the parties to support flexibility beyond the standard defined in this specification
 	Ext common.Ext `json:"ext,omitempty"`
+	// Wrapped writes the request inside a Native 1.0 {"native": ...} root.
+	// Some buyers still read only that shape. UnmarshalJSON sets it when the
+	// input had that root.
+	Wrapped bool `json:"-"`
 }
