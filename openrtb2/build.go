@@ -94,3 +94,23 @@ func (imp *Imp) SetBidFloor(floor float64, cur string) *Imp {
 	imp.BidFloorCur = cur
 	return imp
 }
+
+// SetInterstitial marks the impression as interstitial or full screen (instl).
+func (imp *Imp) SetInterstitial(on bool) *Imp {
+	imp.Instl = 0
+	if on {
+		imp.Instl = 1
+	}
+	return imp
+}
+
+// MergeExt sets top-level keys of imp.ext and keeps the others.
+// A nil value removes the key. It fails when imp.ext is not a JSON object.
+func (imp *Imp) MergeExt(fields map[string]any) error {
+	ext, err := imp.Ext.With(fields)
+	if err != nil {
+		return err
+	}
+	imp.Ext = ext
+	return nil
+}

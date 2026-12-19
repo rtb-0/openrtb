@@ -27,7 +27,9 @@ native.SeatBid[0].Bid[0].Adm.Value.Link.URL
 | `errs`         | Reusable errors: `Err`, `ErrVar`, `Error`.                                          |
 | `adm/popunder` | Popunder URL or `<popunderAd>` XML.                                                 |
 | `adm/vast`     | VAST version, inline or wrapper, tag URI, impressions, media files.                 |
-| `adm/wrapper`  | Detects native, popunder, VAST, AdCOM, or leaves the text raw.                      |
+| `adm/wrapper`  | Detects native, popunder, VAST, AdCOM, interstitial, or leaves the text raw.        |
+| `adm/interstitial` | `<ad>` XML with `iframeAd`, `imageAd`, or `popunderAd`.                         |
+| `adm/secure`   | `HasInsecureResource`: markup that loads a plain `http://` URL.                     |
 
 Specs:
 
@@ -53,3 +55,6 @@ if err := req.Validate(); err != nil {
 ```
 
 `ext` is `json.RawMessage`. Enumerations are `int8`, or `int16` where the list allows exchange codes of 500 and greater.
+
+Impressions and items take `SetInterstitial` and `MergeExt`, which sets top-level `ext` keys and keeps the rest (`common.Ext.With`).
+`BidRequest.Downgrade25` moves the fields OpenRTB 2.6 promoted from `ext` (`regs.gdpr`, `regs.us_privacy`, `user.consent`, `user.eids`, `source.schain`) back into `ext` for 2.5 bidders.

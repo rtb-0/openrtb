@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/rtb-0/openrtb/adcom1"
+	"github.com/rtb-0/openrtb/adm/interstitial"
 	"github.com/rtb-0/openrtb/adm/popunder"
 	"github.com/rtb-0/openrtb/adm/vast"
 	"github.com/rtb-0/openrtb/common"
@@ -23,6 +24,7 @@ const (
 	KindPopunder
 	KindVAST
 	KindAdCOM
+	KindInterstitial
 )
 
 // Markup is one adm value. At most one typed field is set.
@@ -33,6 +35,9 @@ type Markup struct {
 	Popunder *popunder.Ad
 	VAST     *vast.Document
 	AdCOM    *adcom1.Ad[string]
+	// Interstitial is set for <ad><iframeAd> and <ad><imageAd> documents.
+	// <ad><popunderAd> stays KindPopunder.
+	Interstitial *interstitial.Ad
 }
 
 // UnmarshalJSON classifies a JSON string stored in adm.
@@ -66,6 +71,15 @@ func (m *Markup) UnmarshalJSON(data []byte) error {
 			}
 			m.Kind = KindVAST
 			m.VAST = &doc
+			return nil
+		}
+		if strings.Contains(text, "iframeAd") || strings.Contains(text, "imageAd") {
+			ad, err := interstitial.Parse(text)
+			if err != nil {
+				return err
+			}
+			m.Kind = KindInterstitial
+			m.Interstitial = &ad
 			return nil
 		}
 		if strings.Contains(text, "popunderAd") {
