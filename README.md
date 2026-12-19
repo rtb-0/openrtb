@@ -26,7 +26,7 @@ native.SeatBid[0].Bid[0].Adm.Value.Link.URL
 | `common`       | `StringEncoded[A]`, `Ext`, protocol metadata.                                       |
 | `errs`         | Reusable errors: `Err`, `ErrVar`, `Error`.                                          |
 | `adm/popunder` | Popunder URL or `<popunderAd>` XML.                                                 |
-| `adm/vast`     | VAST version, inline or wrapper, tag URI, impressions, media files.                 |
+| `adm/vast`     | VAST version, inline or wrapper, tag URI, title, impressions, viewable URLs; per linear creative: duration, click-through and trackers, media files with type and size, icons. `vast.Parse` reads plain XML. |
 | `adm/wrapper`  | Detects native, popunder, VAST, AdCOM, interstitial, or leaves the text raw.        |
 | `adm/interstitial` | `<ad>` XML with `iframeAd`, `imageAd`, or `popunderAd`.                         |
 | `adm/secure`   | `HasInsecureResource`: markup that loads a plain `http://` URL.                     |
