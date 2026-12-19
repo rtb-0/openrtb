@@ -69,3 +69,38 @@ func (e Ext) AsOr[T any](fallback T) T {
 	}
 	return v
 }
+
+// With returns a copy of the extension with the given top-level keys set.
+// An empty extension starts as an empty object. A key that is already present
+// is replaced; the other keys keep their raw JSON. A nil value removes the key.
+// The extension must be a JSON object.
+func (e Ext) With(fields map[string]any) (Ext, error) {
+	obj := map[string]json.RawMessage{}
+	if len(e) > 0 && string(e) != "null" {
+		if err := json.Unmarshal([]byte(e), &obj); err != nil {
+			return e, ErrExt.Wrap(err)
+		}
+		if obj == nil {
+			obj = map[string]json.RawMessage{}
+		}
+	}
+	for k, v := range fields {
+		if v == nil {
+			delete(obj, k)
+			continue
+		}
+		b, err := json.Marshal(v)
+		if err != nil {
+			return e, ErrExt.Wrap(err)
+		}
+		obj[k] = b
+	}
+	if len(obj) == 0 {
+		return nil, nil
+	}
+	b, err := json.Marshal(obj)
+	if err != nil {
+		return e, ErrExt.Wrap(err)
+	}
+	return Ext(b), nil
+}
